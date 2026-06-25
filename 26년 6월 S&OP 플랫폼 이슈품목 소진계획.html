@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>6월 S&OP 플랫폼 이슈품목 점검 및 계획 수립</title>
+<style>
+  :root {
+    --bg: #FAFAFA;
+    --surface: #FFFFFF;
+    --surface2: #F2F6FA;
+    --border: #DDE6EE;
+    --border2: #C2D3E0;
+    --text: #1A2530;
+    --text-muted: #5A7080;
+    --text-dim: #9BB0BF;
+    --accent: #01639E;
+    --accent-dim: #E0EEF8;
+    --accent-mid: #0176BB;
+    --warn: #C07A00;
+    --warn-dim: #FFF4DC;
+    --danger: #C0392B;
+    --danger-dim: #FDECEA;
+    --ok: #1A7F4B;
+    --ok-dim: #E3F5EC;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, 'Pretendard', 'Apple SD Gothic Neo', sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    min-height: 100vh;
+  }
+
+  /* ── Layout ── */
+  .page-wrap {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* ── Header ── */
+  .page-header {
+    padding: 36px 0 24px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+  .page-header h1 {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: -0.4px;
+    color: var(--text);
+  }
+  .page-header p {
+    margin-top: 6px;
+    color: var(--text-muted);
+    font-size: 12.5px;
+  }
+  .header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  /* ── Platform Tabs ── */
+  .platform-nav {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    margin-top: 12px;
+  }
+  .tab-btn {
+    padding: 6px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 500;
+    transition: all 0.15s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .tab-btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+  .tab-btn.active {
+    background: var(--accent-dim);
+    border-color: var(--accent);
+    color: #01639E;
+  }
+  .tab-count {
+    background: var(--border2);
+    border-radius: 99px;
+    padding: 1px 7px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+  .tab-btn.active .tab-count { background: var(--accent); color: #fff; }
+
+  /* ── Summary Cards ── */
+  .summary-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+  }
+  .summary-card .label {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .summary-card .value {
+    font-size: 24px;
+    font-weight: 700;
+    letter-spacing: -1px;
+    line-height: 1;
+  }
+  .summary-card .sub { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+  .c-total  .value { color: var(--text); }
+  .c-danger .value { color: var(--danger); }
+  .c-warn   .value { color: var(--warn); }
+  .c-ok     .value { color: var(--ok); }
+
+  /* ── Issue Type Badges (bar) ── */
+  .type-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+    margin-top: 8px;
+  }
+  .type-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .type-pill .dot { width: 7px; height: 7px; border-radius: 50%; }
+  .type-pill.active { border-color: currentColor; }
+  .tp-all     { background: #F0F4F8; color: #5A7080; }
+  .tp-all.active  { background: #E0EEF8; color: #01639E; }
+  .tp-overstockexp { background: #FDECEA; color: #922B21; }
+  .tp-overstockexp.active { border-color: #C0392B; }
+  .tp-supply  { background: #E0EEF8; color: #01639E; }
+  .tp-supply.active { border-color: #01639E; }
+  .tp-exp     { background: #FFF4DC; color: #8A5700; }
+  .tp-exp.active { border-color: #C07A00; }
+  .tp-other   { background: #F0F6F0; color: #2E6644; }
+  .tp-other.active { border-color: #1A7F4B; }
+  .tp-overstock { background: #F5EEFF; color: #5B2D9A; }
+  .tp-overstock.active { border-color: #7B3FC0; }
+
+  /* ── Table ── */
+  .table-wrap {
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    table-layout: fixed;
+  }
+  col.col-chevron { width: 36px; }
+  col.col-grade   { width: 44px; }
+  col.col-product { width: 240px; }
+  col.col-type    { width: 130px; }
+  col.col-stock   { width: 90px; }
+  col.col-avg     { width: 90px; }
+  col.col-days    { width: 140px; }
+  col.col-ach     { width: 90px; }
+  col.col-exp     { width: 100px; }
+  col.col-exp2    { width: 100px; }
+
+  thead th {
+    background: #EEF5FB;
+    padding: 10px 12px;
+    text-align: left;
+    font-weight: 600;
+    font-size: 11.5px;
+    color: #2A5A78;
+    border-bottom: 1px solid #C2D8EB;
+    white-space: nowrap;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  thead th.th-r { text-align: right; }
+  thead th.th-c { text-align: center; }
+
+  tbody tr {
+    border-bottom: 1px solid #EEF2F5;
+    transition: background 0.1s;
+    background: #FFFFFF;
+  }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: #F4F8FC; cursor: pointer; }
+  tbody tr.expanded { background: #EEF5FB; }
+
+  tbody td {
+    padding: 11px 12px;
+    vertical-align: middle;
+    color: var(--text);
+    overflow: hidden;
+  }
+  tbody td.td-r { text-align: right; font-variant-numeric: tabular-nums; }
+  tbody td.td-c { text-align: center; }
+
+  /* 제품명 셀 */
+  .td-product-wrap { display: flex; flex-direction: column; gap: 4px; }
+  .product-name {
+    font-weight: 500;
+    color: var(--text);
+    word-break: break-all;
+    line-height: 1.4;
+    white-space: normal;
+    font-size: 12px;
+  }
+  .product-status {
+    font-size: 10px;
+    color: var(--text-dim);
+  }
+
+  /* ── Issue Type Chip ── */
+  .chip {
+    display: inline-block;
+    padding: 3px 7px;
+    border-radius: 4px;
+    font-size: 10.5px;
+    font-weight: 600;
+    white-space: normal;
+    word-break: keep-all;
+    line-height: 1.5;
+  }
+  .chip-oe  { background: #FDECEA; color: #922B21; border: 1px solid #E8A09A; }
+  .chip-sup { background: #E0EEF8; color: #01639E; border: 1px solid #7DB8DC; }
+  .chip-exp { background: #FFF4DC; color: #8A5700; border: 1px solid #DDB84A; }
+  .chip-oth { background: #F0F6F0; color: #2E6644; border: 1px solid #7ABF9A; }
+  .chip-ov  { background: #F5EEFF; color: #5B2D9A; border: 1px solid #B89AE0; }
+
+  /* ── Grade Badge ── */
+  .grade {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px; height: 24px;
+    border-radius: 5px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+  .grade-A { background: #E3F5EC; color: #1A7F4B; border: 1px solid #7ACFA0; }
+  .grade-B { background: #E0EEF8; color: #01639E; border: 1px solid #7DB8DC; }
+  .grade-C { background: #FDECEA; color: #922B21; border: 1px solid #E8A09A; }
+
+  /* ── Number colors ── */
+  .num-danger { color: var(--danger); font-weight: 600; }
+  .num-warn   { color: var(--warn);   font-weight: 500; }
+  .num-ok     { color: var(--ok);     font-weight: 500; }
+
+  /* 재고일수 */
+  .days-val { font-variant-numeric: tabular-nums; white-space: nowrap; font-size: 12px; }
+
+  /* 달성률 바 */
+  .ach-cell { min-width: 80px; }
+  .ach-wrap { display: flex; align-items: center; gap: 6px; }
+  .ach-bar-bg { flex: 1; height: 5px; background: var(--border); border-radius: 3px; overflow: hidden; min-width: 30px; }
+  .ach-bar-fill { height: 100%; border-radius: 3px; }
+  .ach-pct { font-size: 11.5px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  /* ── Expand row ── */
+  .expand-row td {
+    padding: 0;
+    background: #F2F6FA;
+  }
+  .expand-inner {
+    display: none;
+    padding: 24px 28px;
+    border-top: 1px solid #DDE6EE;
+  }
+  .expand-inner.open { display: block; }
+
+  /* KPI 테이블 감싸는 흰 박스 */
+  .kpi-table-wrap {
+    background: #FFFFFF;
+    border: 1px solid #C8D8E8;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(1,99,158,0.08);
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .expand-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 800px) {
+    .expand-grid { grid-template-columns: 1fr 1fr; }
+  }
+  .expand-box {
+    background: #FFFFFF;
+    border: 1px solid #DDE6EE;
+    border-radius: 7px;
+    padding: 11px 14px;
+  }
+  .expand-box h4 {
+    font-size: 10.5px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .expand-box p {
+    font-size: 12.5px;
+    color: var(--text);
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+  .expand-box.full { grid-column: 1 / -1; }
+  .comment-text {
+    font-size: 12px;
+    color: #3A5060;
+    line-height: 1.7;
+    white-space: pre-wrap;
+  }
+  .expand-close {
+    font-size: 11px;
+    color: var(--text-dim);
+    cursor: pointer;
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .expand-close:hover { color: var(--text-muted); }
+
+  /* ── Sales achievement bar ── */
+  .ach-cell { min-width: 90px; }
+  .ach-wrap { display: flex; align-items: center; gap: 6px; }
+  .ach-bar-bg { flex: 1; height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+  .ach-bar-fill { height: 100%; border-radius: 2px; }
+  .ach-pct { font-size: 11.5px; white-space: nowrap; }
+
+  /* ── Empty state ── */
+  .empty-state {
+    padding: 48px 0;
+    text-align: center;
+    color: var(--text-dim);
+  }
+  .empty-state p { margin-top: 8px; font-size: 13px; }
+
+  /* ── Scroll hint ── */
+  .scroll-hint {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+  }
+
+  /* ── Chevron ── */
+  .chevron { transition: transform 0.15s; display: inline-block; }
+  .chevron.open { transform: rotate(90deg); }
+
+  /* ── KPI mini table ── */
+  .kpi-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 12px;
+    border-radius: 0;
+    overflow: hidden;
+    border: none;
+  }
+  .kpi-table thead th {
+    background: #D6EAF8;
+    padding: 12px 16px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: #01639E;
+    text-align: center;
+    border-bottom: 1px solid #A9CCE3;
+    border-left: 1px solid #A9CCE3;
+    white-space: nowrap;
+    letter-spacing: 0.2px;
+  }
+  .kpi-table thead th:first-child { border-left: none; }
+  .kpi-table tbody tr { background: #FFFFFF; height: 44px; }
+  .kpi-table tbody tr:hover { background: #FFFFFF; cursor: default; }
+  .kpi-val {
+    padding: 22px 16px;
+    text-align: center;
+    font-size: 14px;
+    font-weight: 700;
+    color: #1A2530;
+    border-left: 1px solid #DDE6EE;
+    font-variant-numeric: tabular-nums;
+  }
+  .kpi-val:first-child { border-left: none; }
+
+  /* ── Action Plan 강조 박스 ── */
+  .expand-box--action {
+    background: #FFFFFF;
+    border: 1.5px solid #01639E !important;
+    box-shadow: 0 1px 6px rgba(1,99,158,0.08);
+  }
+  .expand-box--action h4 {
+    color: #01639E !important;
+    font-size: 10.5px !important;
+    font-weight: 700 !important;
+  }
+  .expand-box--action p {
+    color: #1A2530;
+    font-size: 12.5px;
+    line-height: 1.75;
+  }
+
+  /* ── Platform Insight Panel ── */
+  .insight-panel {
+    display: grid;
+    grid-template-columns: 200px 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 20px;
+    align-items: stretch;
+  }
+  .insight-card {
+    background: #FFFFFF;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+  }
+  .insight-card h3 {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    margin-bottom: 12px;
+  }
+  /* 도넛 차트 */
+  .donut-wrap { position: relative; width: 100px; height: 100px; margin: 0 auto 10px; }
+  .donut-svg { transform: rotate(-90deg); }
+  .donut-label {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 700; color: var(--text);
+    line-height: 1.1;
+  }
+  .donut-label span { font-size: 10px; color: var(--text-muted); font-weight: 400; }
+  .donut-legend { display: flex; flex-direction: column; gap: 5px; }
+  .donut-leg-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-muted); }
+  .donut-leg-dot { width: 8px; height: 8px; border-radius: 2px; flex-shrink: 0; }
+  .donut-leg-val { margin-left: auto; font-weight: 600; color: var(--text); }
+  /* 재고일수 분포 */
+  .dist-bars { display: flex; flex-direction: column; gap: 7px; }
+  .dist-row { display: flex; align-items: center; gap: 8px; }
+  .dist-label { font-size: 11px; color: var(--text-muted); width: 80px; flex-shrink: 0; }
+  .dist-bar-bg { flex: 1; height: 16px; background: var(--surface2); border-radius: 4px; overflow: hidden; }
+  .dist-bar-fill { height: 100%; border-radius: 4px; transition: width 0.4s ease; display: flex; align-items: center; justify-content: flex-end; padding-right: 6px; }
+  .dist-bar-fill span { font-size: 10.5px; font-weight: 700; color: #fff; }
+  .dist-cnt { font-size: 11px; font-weight: 600; color: var(--text); width: 20px; text-align: right; flex-shrink: 0; }
+  /* 원인 태그 */
+  .cause-list { display: flex; flex-direction: column; gap: 6px; }
+  .cause-item { display: flex; align-items: flex-start; gap: 8px; }
+  .cause-rank { font-size: 10px; font-weight: 700; color: #fff; background: var(--accent); border-radius: 3px; padding: 1px 5px; flex-shrink: 0; margin-top: 1px; }
+  .cause-text { font-size: 12px; color: var(--text); line-height: 1.4; }
+  .cause-cnt { font-size: 10.5px; color: var(--text-muted); margin-left: auto; flex-shrink: 0; white-space: nowrap; }
+
+</style>
+</head>
+<body>
+<div class="page-wrap">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-row">
+      <div>
+        <div style="font-size:10px;font-weight:700;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;margin-bottom:6px;">ROUND LAB · S&OP Report</div>
+        <h1>6월 플랫폼 이슈품목 점검 및 계획 수립</h1>
+        <p>기준 월: 2026년 6월 &nbsp;·&nbsp; 데이터 기준: 5월 기말재고</p>
+    </div>
+  </div>
+
+  <!-- Platform Tabs -->
+  <div class="platform-nav" id="platformNav"></div>
+
+  <!-- Summary Cards -->
+  <div class="summary-strip" id="summaryStrip"></div>
+
+  <!-- Issue Type Filter -->
+  <div class="type-bar" id="typeBar"></div>
+
+  <!-- Platform Insight Panel -->
+  <div id="insightPanel"></div>
+
+  <!-- Table -->
+  <div class="scroll-hint">← 좌우 스크롤 가능</div>
+  <div class="table-wrap">
+    <table>
+      <colgroup>
+        <col class="col-chevron">
+        <col class="col-grade">
+        <col class="col-product">
+        <col class="col-type">
+        <col class="col-stock">
+        <col class="col-avg">
+        <col class="col-days">
+        <col class="col-ach">
+        <col class="col-exp">
+        <col class="col-exp2">
+      </colgroup>
+      <thead>
+        <tr>
+          <th></th>
+          <th class="th-c">등급</th>
+          <th>제품명</th>
+          <th>이슈 유형</th>
+          <th class="th-r">플랫폼 재고</th>
+          <th class="th-r">월평균<br>판매(3M)</th>
+          <th>재고 기간</th>
+          <th class="th-r">판매 달성률</th>
+          <th>예상 소진</th>
+          <th>유통기한</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+    <div class="empty-state" id="emptyState" style="display:none">
+      <svg width="32" height="32" fill="none" stroke="#ADA094" stroke-width="1.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      <p>해당 조건의 이슈 품목이 없습니다.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const DATA = [{"플랫폼":"AMZ US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩독도버블폼150ml","5월기말재고":"14,874","월평균판매3M":"205","재고일수":"2,180","판매계획M01":"250","판매실적M01":"229","판매달성률":"92%","예상소진시점":"2031-10-01","유통기한":"2028-07-20","Comment":"과잉재고 / 예상 소진 시점 증가\n 2031-03-09 → 2031-10-01\n➡️ 추세 기준 유통기한 내 소진 불가 / 5월 PLAN 진행여부 확인 요청\n➡️ 제품 Return 시, 어떻게 소진예정인지 확인 요청\n\n☑️ 3월 Action Plan : 프로모션 50% 또는 BTP 진행\n구독 쿠폰을 통한 구독율 증가를 통한 정기적인 재고 소진\n270일 이상 재고 시 장기보관료로 인해 제품 return 고려","원인":"과재고 미국 발송","ActionPlan":"주요 프로모션 재고 소진 위한 미끼 상품 사용\n아마존 하울 확인","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ US","운영여부":" 운영","재고등급":"A","제품명":"[아마존]라운드랩독도클렌저300ml","5월기말재고":"5,315","월평균판매3M":"2,177","재고일수":"73","판매계획M01":"3,000","판매실적M01":"2,333","판매달성률":"78%","예상소진시점":"2026-08-08","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-08\n6월 중으로 공급예정 수량이였던 10,000개 진행 필요\n→ 진행하는거면 빠르게 준비 부탁.. 부킹시트 업데이트 등 사전 공유 必","원인":"독도클렌저 150ml와의 베리에이션으로 인한 매출 증가","ActionPlan":"150ml로 판매 대체\n7월 초 해상 발송","이슈유형":"공급 필요"},{"플랫폼":"AMZ US","운영여부":"단종 예정","재고등급":"C","제품명":"[병행]라운드랩자작나무수분인텐시브크림50ml","5월기말재고":"338","월평균판매3M":"99","재고일수":"102","판매계획M01":"400","판매실적M01":"86","판매달성률":"22%","예상소진시점":"2026-09-26","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-09-26\n단종 여부 확인 필요\n➡️ 7월~8월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"판매량 부진으로 단종 예정","ActionPlan":"판매량 부진으로 단종 예정","이슈유형":"공급 필요"},{"플랫폼":"AMZ US","운영여부":" 운영","재고등급":"A","제품명":"[OTC]라운드랩자작무기자차선크림50ml","5월기말재고":"25,510","월평균판매3M":"3,736","재고일수":"205","판매계획M01":"10,000","판매실적M01":"3,185","판매달성률":"32%","예상소진시점":"2027-01-27","유통기한":"국민해운 : 9,000개 (2027-07-16)","Comment":"브랜드본부 이슈 품목 (과잉재고 & 유통기한) / 브본 재고 : 52K\n★AMZ 재고 유통기한 확인 !!\n유통기한 이슈 / AMZ 빠른 재고 소진 필요\n\n➡️ 전월(5월) 판매량 하락 / 소진 플랜 확인 필요","원인":"2025년 판매량 예측 실패","ActionPlan":"PD 주요제품으로 집중 판매","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ US","운영여부":" 운영","재고등급":"B","제품명":"[OTC]라운드랩자작수분선쿠션15g","5월기말재고":"4,220","월평균판매3M":"918","재고일수":"138","판매계획M01":"800","판매실적M01":"1,336","판매달성률":"167%","예상소진시점":"2026-09-03","유통기한":"2027-03-20","Comment":"공급 필요 / 예상소진시점 : 2026-09-03\n전월판매량 : 1,336개 (평균대비 상승 / 4월 : 697개)\n➡️ 7월 중 수출 진행 필요 (해상 리드타임 고려)","원인":"여름 시즌 판매량 증가","ActionPlan":"선스틱 등 다른 품목으로 매출 누락 방어\n7월 초 해상 대응","이슈유형":"공급 필요"},{"플랫폼":"AMZ US","운영여부":" 운영","재고등급":"B","제품명":"[수출]라운드랩독도트라이얼키트(독도클렌저30+독도토너20+독도앰플10+독도크림20)","5월기말재고":"5,279","월평균판매3M":"938","재고일수":"169","판매계획M01":"1,500","판매실적M01":"1,245","판매달성률":"83%","예상소진시점":"2026-10-06","유통기한":"2028-11-04","Comment":"공급 필요 / 예상소진시점 : 2026-10-06\n판매량 상승_전월판매량 : 1,245개 (평균대비 상승 / 4월 : 736개)\n7월~8월 중 수출 진행 필요 (해상 리드타임 고려)","원인":"여름 시즌 판매량 증가","ActionPlan":"자작 트라이얼 키트로 판매 대체\n7월 초 해상 발송","이슈유형":"공급 필요"},{"플랫폼":"AMZ US","운영여부":" 운영","재고등급":"C","제품명":"[올영글로벌]라운드랩독도클렌징오일200ml+독도클렌저150ml기획","5월기말재고":"725","월평균판매3M":"103","재고일수":"212","판매계획M01":"300","판매실적M01":"269","판매달성률":"90%","예상소진시점":"2026-08-20","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-20\n판매량 상승_전월판매량 : 269개 (평균대비 상승 / 4월 : 39개)\n6월~7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"신규 제품으로 인한 소량 발송","ActionPlan":"발주 후 재발송\nVirtual Bundle로 판매 대체","이슈유형":"공급 필요"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩독도크림80ml","5월기말재고":"3,203","월평균판매3M":"90","재고일수":"1,064","판매계획M01":"157","판매실적M01":"114","판매달성률":"73%","예상소진시점":"2028-09-20","유통기한":"2028-09-09\n2028-12-07","Comment":"🔴 과잉재고 / 재고일수 1064일·달성률 73% \n유통기한 2028년 09월 & 12월 / 예상소진 2029-04-29 \n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"자작수분크림과 베리에이션으로 노출량 증가 및 판매 증가","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도클렌저150ml","5월기말재고":"4,500","월평균판매3M":"891","재고일수":"152","판매계획M01":"1,040","판매실적M01":"911","판매달성률":"88%","예상소진시점":"2026-10-27","유통기한":"2028-11-20\n2028-12-17","Comment":"공급 필요 / 예상소진시점 : 2026-10-27\n판매량 상승_5월 판매량 : 911개 (평균대비 상승 / 4월 : 644개)\n➡️ 리드타임 확인 필요 & 수출 진행 필요","원인":null,"ActionPlan":null,"이슈유형":"공급 필요"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도클렌징오일200ml","5월기말재고":"6,584","월평균판매3M":"323","재고일수":"612","판매계획M01":"391","판매실적M01":"293","판매달성률":"75%","예상소진시점":"2028-04-05","유통기한":"2028-11-12","Comment":"🔴 과잉재고 / 재고일수 612일·달성률 75% \n유통기한 2028-11-12 / 예상소진 2028-02-02 \n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"하반기 빅 프로모션 기간 적극 할인","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩독도패드70매","5월기말재고":"398","월평균판매3M":"16","재고일수":"762","판매계획M01":"36","판매실적M01":"13","판매달성률":"36%","예상소진시점":"2028-12-05","유통기한":"2028-07-13","Comment":"🔴 과잉재고 / 재고일수 762일·달성률 36%\n유통기한 2028-07-13 / 예상소진 2028-07-01\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"하반기 빅 프로모션 미끼 상품 활용\n패드류 베리에이션","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분토너300ml","5월기말재고":"4,296","월평균판매3M":"42","재고일수":"3,069","판매계획M01":"38","판매실적M01":"37","판매달성률":"97%","예상소진시점":"2035-12-14","유통기한":"2028-10-23\n2028-11-24","Comment":"🔴 과잉재고 / 재고일수 3069일\n유통기한 2028-10-23 → 예상소진 2034-10-25 \n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"과재고 발송","ActionPlan":"독도 토너와 베리에이션을 통한 노출량 증가\n하반기 프로모션 적극 참여","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩자작수분선크림50ml","5월기말재고":"4,500","월평균판매3M":"657","재고일수":"206","판매계획M01":"508","판매실적M01":"193","판매달성률":"38%","예상소진시점":"2028-04-30","유통기한":"2028-03-14","Comment":"🔴 과잉재고 / 재고일수 206일·달성률 38% \n유통기한 2028-03-14 / 예상소진 2026-12-23 \n➡️ 빠른 소진 & 판매 촉진 필요","원인":"1월 해상 지연으로 인한 OOS 기간 증가","ActionPlan":"판매량 높은 주요 제품\n하반기 빅 프로모션 때 소진 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분패드80매","5월기말재고":"1,824","월평균판매3M":"40","재고일수":"1,379","판매계획M01":"65","판매실적M01":"29","판매달성률":"45%","예상소진시점":"2031-07-31","유통기한":"2028-10-12\n2028-11-24","Comment":"🔴 과잉재고 / 재고일수 1379일·달성률 45%\n유통기한 2028-10~11월 / 예상소진 2030-03-11\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"하반기 빅 프로모션 미끼 상품 활용","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작수분선스틱19g","5월기말재고":"6,138","월평균판매3M":"218","재고일수":"843","판매계획M01":"153","판매실적M01":"350","판매달성률":"229%","예상소진시점":"2027-11-09","유통기한":"2027-08-24\n2027-10-13","Comment":"🔴 과잉재고 / 재고일수 843일·달성률 229%\n유통기한 2027-08-24 → 예상소진 2028-09-21\n⭐판매량 상승추세지만 더 상승 필요 / 유통기한 내 소진 불가\n➡️ 소진플랜 확인 요청","원인":"과재고 발송","ActionPlan":"여름 시즌 판매량 증가, k뷰티 주간 할인 적극 활용","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분톤업선크림50ml","5월기말재고":"4,596","월평균판매3M":"79","재고일수":"1,738","판매계획M01":"146","판매실적M01":"86","판매달성률":"59%","예상소진시점":"2030-10-21","유통기한":"2028-10-24\n2028-12-02","Comment":"🔴 과잉재고 / 재고일수 1738일·달성률 59%\n유통기한 28년 10월~12월 → 예상소진 2030-10-21\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"과재고 발송","ActionPlan":"자작수분선크림과 베리에이션으로 매출 상승","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카패드50매","5월기말재고":"1,869","월평균판매3M":"52","재고일수":"1,078","판매계획M01":"73","판매실적M01":"59","판매달성률":"81%","예상소진시점":"2029-01-06","유통기한":"2028-07-07","Comment":"🔴 과잉재고 / 재고일수 1078일·달성률 81%\n유통기한 2028-07-07 → 예상소진 2029-01-06\n⭐유통기한 내 소진 불가\n➡️ 최우선 소진계획·처리방안 확인 요청","원인":"과재고 발송","ActionPlan":"하반기 빅 프로모션 미끼 상품 활용","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카토너250ml","5월기말재고":"3,870","월평균판매3M":"27","재고일수":"4,248","판매계획M01":"38","판매실적M01":"32","판매달성률":"84%","예상소진시점":"2036-05-07","유통기한":"2028-04-15\n2028-04-23\n2028-04-26","Comment":"🔴 과잉재고 / 재고일수 4248일·달성률 84%\n유통기한 2028년 4월 / 예상소진 2036-05-07\n⭐유통기한 내 소진 불가\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"독도 토너와 베리에이션을 통한 노출량 증가\n하반기 프로모션 적극 참여","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UAE","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩소나무시카클렌저150ml","5월기말재고":"4,818","월평균판매3M":"105","재고일수":"1,372","판매계획M01":"118","판매실적M01":"88","판매달성률":"75%","예상소진시점":"2030-11-29","유통기한":"2028-09-25","Comment":"🔴 과잉재고 / 재고일수 1372일·달성률 75%\n유통기한 2028-09-25 / 예상소진 2030-11-29\n⭐유통기한 내 소진 불가\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"과재고 발송","ActionPlan":"하반기 빅 프로모션 적극 활용","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"A","제품명":"[유럽]라운드랩독도클렌저150ml","5월기말재고":"6,740","월평균판매3M":"1,486","재고일수":"136","판매계획M01":"2,000","판매실적M01":"1,591","판매달성률":"80%","예상소진시점":"2026-10-06","유통기한":"2028-07-17","Comment":"공급 필요 / 예상소진시점 : 2026-10-06\n6월~7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"담당자 변경으로 인한 재고 예측 실패","ActionPlan":"발주 수량 입고 후 해상 발송 예정","이슈유형":"공급 필요"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"C","제품명":"[유럽]라운드랩독도토너100ml","5월기말재고":"7,115","월평균판매3M":"383","재고일수":"557","판매계획M01":"600","판매실적M01":"206","판매달성률":"34%","예상소진시점":"2029-04-02","유통기한":"2028-07-08","Comment":"🔴 과잉재고 / 재고일수 557일·달성률 34%\n유통기한 2028-07-08 / 예상소진 2029-04-02\n⭐유통기한 내 소진 불가\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"초기 과재고 입고","ActionPlan":"증정제품 적극 활용","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"C","제품명":"[유럽]라운드랩독도앰플45g","5월기말재고":"983","월평균판매3M":"56","재고일수":"524","판매계획M01":"150","판매실적M01":"24","판매달성률":"16%","예상소진시점":"2029-10-11","유통기한":"2028-07-22","Comment":"🔴 과잉재고 / 재고일수 524일·달성률 16%\n유통기한 2028-07-22 / 예상소진 2029-10-11\n⭐유통기한 내 소진 불가\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"초기 과재고 입고","ActionPlan":"하반기 빅 프로모션 통해 재고 적극 소진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"C","제품명":"[유럽]라운드랩자작수분토너300ml","5월기말재고":"2,816","월평균판매3M":"105","재고일수":"807","판매계획M01":"150","판매실적M01":"97","판매달성률":"65%","예상소진시점":"2028-10-18","유통기한":"2028-09-10\n2028-12-01","Comment":"🔴 과잉재고 / 재고일수 807일·달성률 65%\n유통기한 2028-10-18 / 예상소진 28년 9월~12월\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"초기 과재고 입고","ActionPlan":"하반기 빅 프로모션 통해 재고 적극 소진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"C","제품명":"[유럽]라운드랩자작수분세럼50ml","5월기말재고":"1,108","월평균판매3M":"63","재고일수":"525","판매계획M01":"100","판매실적M01":"45","판매달성률":"45%","예상소진시점":"2028-06-08","유통기한":"2027-11-15","Comment":"🔴 과잉재고 / 재고일수 525일·달성률 45%\n유통기한 2027-11-15 / 예상소진 2028-06-08\n➡️ 추가 발주 보류 / 판매 촉진 필요","원인":"초기 과재고 입고","ActionPlan":"하반기 빅 프로모션 통해 재고 적극 소진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"AMZ UK","운영여부":"운영","재고등급":"C","제품명":"[유럽]라운드랩소나무시카클렌저150ml","5월기말재고":"2,955","월평균판매3M":"149","재고일수":"596","판매계획M01":"180","판매실적M01":"137","판매달성률":"76%","예상소진시점":"2028-03-09","유통기한":"2028-04-17","Comment":"🔴 과잉재고 / 재고일수 596일·달성률 76%\n유통기한 2028-04-17 / 예상소진 2028-03-09\n➡️ 빠른 소진 & 판매 촉진 필요","원인":"초기 과재고 입고","ActionPlan":"하반기 빅 프로모션 통해 재고 적극 소진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도토너200ml","5월기말재고":"3,091","월평균판매3M":"1,270","재고일수":"73","판매계획M01":"1,303","판매실적M01":"1,319","판매달성률":"101%","예상소진시점":"2026-08-10","유통기한":"2028-11-18","Comment":"공급 필요 / 예상소진시점 : 2026-08-10\n7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"6월 말 출고 일정으로 스케줄 완료","ActionPlan":"TTS(SG)-SR-20260619(OCEAN) 출고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도클렌저150ml","5월기말재고":"2,999","월평균판매3M":"1,715","재고일수":"52","판매계획M01":"1,401","판매실적M01":"1,830","판매달성률":"131%","예상소진시점":"2026-07-20","유통기한":"2028-12-18","Comment":"공급 필요 / 예상소진시점 : 2026-07-20\n6월 수출 진행 필요 (해상 리드타임 고려)","원인":"6월 말 출고 일정으로 스케줄 완료","ActionPlan":"TTS(SG)-SR-20260619(OCEAN) 출고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도클렌징오일200ml","5월기말재고":"766","월평균판매3M":"303","재고일수":"76","판매계획M01":"402","판매실적M01":"320","판매달성률":"80%","예상소진시점":"2026-08-11","유통기한":"2028-11-12","Comment":"공급 필요 / 예상소진시점 : 2026-08-11\n7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"6월 말 출고 일정으로 스케줄 완료","ActionPlan":"TTS(SG)-SR-20260619(OCEAN) 출고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분앰플50ml(구형)","5월기말재고":"413","월평균판매3M":"56","재고일수":"221","판매계획M01":"95","판매실적M01":"46","판매달성률":"49%","예상소진시점":"2027-02-25","유통기한":"2027-04-16 360개 (3PL 재고)","Comment":"달성률 49%(계획 저조) / 재고일수 약 7개월 이상\n유통기한 2027-04-16 / 예상소진 2027-02-25 \n➡️ 빠른 소진 필요 / 소진계획 요청","원인":"재고 소진 부진","ActionPlan":"7.7 더블데이 $12 Deal 참여 완료 (타임딜로 재고 소진 푸쉬)","이슈유형":"유통기한 이슈"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작수분톤업선크림50ml","5월기말재고":"1,308","월평균판매3M":"647","재고일수":"61","판매계획M01":"687","판매실적M01":"641","판매달성률":"93%","예상소진시점":"2026-08-01","유통기한":"2028-12-09","Comment":"공급 필요 / 예상소진시점 : 2026-08-01\n7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"6월 말 출고 일정으로 스케줄 완료","ActionPlan":"TTS(SG)-SR-20260619(OCEAN) 출고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀앰플50ml","5월기말재고":"434","월평균판매3M":"17","재고일수":"781","판매계획M01":"42","판매실적M01":"20","판매달성률":"48%","예상소진시점":"2028-03-13","유통기한":"2028-03-05","Comment":"🔴 과잉재고 / 재고일수 781일 (약 26개월)\n유통기한 2028-03-05 → 예상소진 2028-03-13\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"재고 소진 부진","ActionPlan":"클리어런스 세일, 최소 마진으로 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀크림80ml","5월기말재고":"613","월평균판매3M":"34","재고일수":"546","판매계획M01":"48","판매실적M01":"28","판매달성률":"58%","예상소진시점":"2028-03-18","유통기한":"2028-04-23","Comment":"🔴 과잉재고 / 재고일수 546일 (약 18개월)\n유통기한 2028-03-30 / 예상소진 2028-03-18\n➡️ 소진계획·처리방안 확인 요청","원인":"재고 소진 부진","ActionPlan":"클리어런스 세일, 최소 마진으로 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩비타나이아신잡티세럼마스크20g-10매","5월기말재고":"418","월평균판매3M":"39","재고일수":"319","판매계획M01":"60","판매실적M01":"36","판매달성률":"60%","예상소진시점":"2027-05-15","유통기한":"2028-11-28","Comment":"🔴 과잉재고 / 재고일수 319일·달성률 60% \n ➡️ 추가 발주 보류 / 판매 촉진 필요","원인":"재고 소진 부진","ActionPlan":"마스크 1매입 해체 후 GWP 활용 예정","이슈유형":"과잉재고"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[병행]라운드랩소나무시카크림플러스60ml(2507)","5월기말재고":"1,173","월평균판매3M":"51","재고일수":"686","판매계획M01":"120","판매실적M01":"32","판매달성률":"27%","예상소진시점":"2029-06-04","유통기한":"2028-07-14\n2028-05-09","Comment":"🔴 과잉재고 / 재고일수 686일 (약 23개월) \n유통기한 2028년 5월~7월 / 예상소진 2029-06-04\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"재고 소진 부진","ActionPlan":"7.7 더블데이 $12 Deal 참여 완료 (타임딜로 재고 소진 푸쉬)","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP SG","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩동백딥콜라겐탄력앰플30ml","5월기말재고":"668","월평균판매3M":"44","재고일수":"459","판매계획M01":"63","판매실적M01":"32","판매달성률":"51%","예상소진시점":"2028-02-17","유통기한":"2028-02-23","Comment":"🔴 과잉재고 / 재고일수 459일 (약 15개월)\n유통기한 2028-02-23 / 예상소진 2028-02-17\n➡️ 소진계획·처리방안 확인 요청","원인":"재고 소진 부진","ActionPlan":"클리어런스 세일, 최소 마진으로 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도토너200ml","5월기말재고":"2,815","월평균판매3M":"1,075","재고일수":"79","판매계획M01":"1,136","판매실적M01":"1,092","판매달성률":"96%","예상소진시점":"2026-08-17","유통기한":"2028-11-16","Comment":"공급 필요 / 예상소진시점 : 2026-08-17\n7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"6월말 출고 진행 (수량 : 3,120개)","ActionPlan":"Shopee MY Hero SKU 라인으로 주력 노출하여 판매 소진","이슈유형":"공급 필요"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩독도워터겔마스크30ml-10매","5월기말재고":"3,356","월평균판매3M":"80","재고일수":"1,259","판매계획M01":"143","판매실적M01":"87","판매달성률":"61%","예상소진시점":"2029-08-01","유통기한":"2028-08-05","Comment":"🔴 과잉재고 / 재고일수 1258일 (약 3년 이상)\n유통기한 2028-08-05 / 예상소진 2029-08-01 \n➡️ 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 독도 클렌저, 클렌징 오일 구매 고객 대상 PWP 운영\n2. 2박스, 3박스 등 Stock - up 번들과 라이브, 플래시딜 병행 노출하여 월 150개 이상 소진 목표\n3. 2개월 연속 목표 미달 시 고구간 GWP 및 Clearance 전환 검토","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩독도클렌징오일200ml","5월기말재고":"1,107","월평균판매3M":"102","재고일수":"327","판매계획M01":"124","판매실적M01":"98","판매달성률":"79%","예상소진시점":"2027-05-05","유통기한":"2028-11-11","Comment":"🔴 과잉재고 / 재고일수 327일 (10개월 이상)\n유통기한 2028-11-11 / 예상소진 2027-05-05  (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"독도 클렌저와 Double Cleansing Duo 구성 등 번들 노출 확대하여 판매 촉진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작수분선크림50ml","5월기말재고":"4,139","월평균판매3M":"1,405","재고일수":"88","판매계획M01":"1,447","판매실적M01":"1,579","판매달성률":"109%","예상소진시점":"2026-08-18","유통기한":"2027-11-28","Comment":"공급 필요 / 예상소진시점 : 2026-08-18\n7월 초 수출 진행 필요 (해상 리드타임 고려)","원인":"6월말 출고 진행 (수량 : 4,140개)","ActionPlan":"Shopee MY Hero SKU로 주력 노출 통해 판매 소진","이슈유형":"공급 필요"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분앰플50ml","5월기말재고":"799","월평균판매3M":"48","재고일수":"503","판매계획M01":"74","판매실적M01":"53","판매달성률":"72%","예상소진시점":"2027-08-27","유통기한":"2028-08-17","Comment":"🔴 과잉재고 / 재고일수 503일 (약 16개월)\n유통기한 2028-08-17 / 예상소진 2027-10-16 (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"자작나무 수분크림, 패드와 Hydration으로 Duo 구성 > Hero 라인 트래픽에 편승하여 판매 촉진 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분패드80매","5월기말재고":"1,421","월평균판매3M":"54","재고일수":"789","판매계획M01":"80","판매실적M01":"72","판매달성률":"90%","예상소진시점":"2028-01-14","유통기한":"2028-08-12","Comment":"🔴 과잉재고 / 재고일수 789일 (2년 이상)\n유통기한 2028-08-12 / 예상소진 2028-01-14 (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 자작나무 앰플과 Hydration Duo 상시 운영하여 주력 노출 진행\n2. 수분크림, 클렌저 구매 고객 대상 PWP 병행하여 소진 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩자작수분선스틱19g","5월기말재고":"1,529","월평균판매3M":"66","재고일수":"692","판매계획M01":"47","판매실적M01":"84","판매달성률":"179%","예상소진시점":"2027-11-29","유통기한":"2027-08-24","Comment":"🔴 과잉재고 / 재고일수 692일 (1년 이상)\n유통기한 2027-08-24 → 예상소진 2027-11-29\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 자작나무 선크림, 선세럼 구매 고객 대상 Add-on Deal 상시 운영\n2. 선크림 + 선스틱 Duo 를 선케어 메인 번들로 노출 진행 > 선케어 번들 광고 예산 증액 검토","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀앰플50ml","5월기말재고":"633","월평균판매3M":"13","재고일수":"1,425","판매계획M01":"12","판매실적M01":"18","판매달성률":"150%","예상소진시점":"2029-04-21","유통기한":"2028-06-03","Comment":"🔴 과잉재고 / 재고일수 1425일 (3년 이상)\n유통기한 2028-06-03 → 예상소진 2029-04-21\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 단독 광고 중단 후 약콩 라인 구매 시 앰플 Add-on 및 앰플 + 크림 Duo 로 운영 (월 32개 이상 소진 목표)\n2. 번들 부착률 10% 미만 시 행사 기간 한정 PWP or 고구간 GWP 전환 검토","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀크림80ml","5월기말재고":"1,253","월평균판매3M":"36","재고일수":"1,054","판매계획M01":"44","판매실적M01":"35","판매달성률":"80%","예상소진시점":"2029-05-10","유통기한":"2028-07-27","Comment":"🔴 과잉재고 / 재고일수 1054일 (약 3년)\n유통기한 2028-07-27 → 예상소진 2029-05-10 \n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 약콩라인 메인 판매 상품으로 주력 운영 노출\n2. 앰플 + 크림 Duo로 장벽 케어 키워드 집중 노출하여 월 60개 이상 소진 목표","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩비타나이아신잡티세럼30ml","5월기말재고":"526","월평균판매3M":"36","재고일수":"434","판매계획M01":"55","판매실적M01":"33","판매달성률":"60%","예상소진시점":"2027-09-22","유통기한":"2028-01-09\n2028-03-27","Comment":"🔴 과잉재고 / 재고일수 434일 (1년 이상)\n유통기한 28년 1월~3월 / 예상소진 2027-09-22 (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 비타 라인 유입 Hero 상품으로 단품 광고 유지,\n2. 세럼 구매 고객에게 크림, 마스크 Add-on 연결하여 노출 진행\n3. 세럼 자체 할인보다 비타 라인 동반 구매 확대에 활용 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩비타나이아신잡티세럼마스크20g-10매","5월기말재고":"720","월평균판매3M":"9","재고일수":"2,491","판매계획M01":"6","판매실적M01":"7","판매달성률":"117%","예상소진시점":"2034-11-11","유통기한":"2029-02-18","Comment":"🔴 과잉재고 / 재고일수 2491일 (약 6년)\n유통기한 2029-02-18 → 예상소진 2034-11-11\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 비타 세럼, 크림 구매 고객 대상 PWP 및 세럼+크림+마스크 3 Step 주력 운영 노출\n2. 2박스 묶음 Flash Deal 병행하여 운영","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩비타나이아신잡티크림50ml","5월기말재고":"581","월평균판매3M":"21","재고일수":"830","판매계획M01":"37","판매실적M01":"19","판매달성률":"51%","예상소진시점":"2028-12-04","유통기한":"2028-03-04","Comment":"🔴 과잉재고 / 재고일수 830일 (2년 이상)\n유통기한 2028-03-04 / 예상소진 2028-12-04 \n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 비타 세럼 구매 고객 대상 Add-on Deal과 세럼 + 크림 Brightening Duo 상시 운영\n2. 단품 광고 최소화 > 비타 세럼 광고에서 번들로 유입되도록 구성","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카마스크27ml-10매(30개월)","5월기말재고":"384","월평균판매3M":"18","재고일수":"640","판매계획M01":"27","판매실적M01":"30","판매달성률":"111%","예상소진시점":"2027-06-20","유통기한":"2028-03-31","Comment":"🔴 과잉재고 / 재고일수 640일 (약 1년 9개월)\n유통기한 2028-03-31 / 예상소진 2027-06-20  (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 단독 광고 중단, 소나무 3-step 세트 구매 시 PWP or 4-Step, 5-Step 행사 세트 구성 운영\n2. 2개월 성과 저조 시 행사 기간 내 고구간 GWP 로 추가 소진","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카크림50ml","5월기말재고":"1,106","월평균판매3M":"40","재고일수":"830","판매계획M01":"47","판매실적M01":"40","판매달성률":"85%","예상소진시점":"2028-09-07","유통기한":"2028-07-15","Comment":"🔴 과잉재고 / 재고일수 830일 (약 2년 3개월)\n유통기한 2028-07-15 → 예상소진 2028-09-07\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 소나무 클렌저 + 앰플 + 크림 3-step Calming Set 메인 소진 구조로 운영\n2. 클렌저 구매 시 크림 PWP 병행 운영 > 크림 단독 할인보다 루틴 세트 판매로 집중 운영","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카앰플30ml","5월기말재고":"1,202","월평균판매3M":"53","재고일수":"685","판매계획M01":"71","판매실적M01":"35","판매달성률":"49%","예상소진시점":"2029-03-27","유통기한":"2028-04-18","Comment":"🔴 과잉재고 / 재고일수 685일 (약 1년 11개월)\n유통기한 2028-04-18 / 예상소진 2029-03-27\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 소나무 라인 내 유입 상품으로 단품 광고 유지하되 세트 메인으로 운영 진행\n2. 앰플 단품과 세트의 판매 비중을 주단위로 점검하여 효율있는 쪽으로 주력 노출 운영","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카토너250ml","5월기말재고":"352","월평균판매3M":"34","재고일수":"308","판매계획M01":"35","판매실적M01":"26","판매달성률":"74%","예상소진시점":"2027-07-12","유통기한":"2028-02-21","Comment":"🔴 과잉재고 / 재고일수 308일 (약 10개월)\n유통기한 2028-02-21 / 예상소진 2027-07-12  (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 클렌저 + 토너 기초 세트와 소나무 4-step 한정 세트로 운영\n2. 토너 단품 과도한 할인 x > 번들 위주로 묶어서 가격 할인 노출 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩소나무시카클렌저150ml","5월기말재고":"1,084","월평균판매3M":"47","재고일수":"687","판매계획M01":"47","판매실적M01":"54","판매달성률":"115%","예상소진시점":"2028-01-24","유통기한":"2028-09-25","Comment":"🔴 과잉재고 / 재고일수 687일 (약 1년 11개월)\n유통기한 2028-09-25 / 예상소진 2028-01-24 (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 소나무 입문 상품으로 노출하여 단품 판매 유지\n2. 앰플 + 크림으로 Calming Set 구성하여 운영 / 클렌저 구매 고객 대상 앰플, 크림 Add-on 상시 운영","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩동백딥콜라겐탄력겔마스크34g-4매입","5월기말재고":"3,881","월평균판매3M":"197","재고일수":"591","판매계획M01":"657","판매실적M01":"38","판매달성률":"6%","예상소진시점":"2034-10-20","유통기한":"2027-10-24","Comment":"🔴 과잉재고 / 재고일수 591일 (1년 7개월)\n유통기한 2027-10-24 / 예상소진 2034-10-20\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 동백 앰플, 크림 구개 고객 대상 PWP 노출\n2. 앰플 + 마스크 Firming Duo 구성 / 2박스, 3박스 Stock up 번들 구성 노출\n3. 고구간 GWP 병행 운영","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP MY","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩동백딥콜라겐탄력앰플30ml","5월기말재고":"1,202","월평균판매3M":"44","재고일수":"826","판매계획M01":"44","판매실적M01":"36","판매달성률":"82%","예상소진시점":"2029-02-26","유통기한":"2028-07-27","Comment":"🔴 과잉재고 / 재고일수 826일 (2년 3개월)\n유통기한 2028-07-27 / 예상소진 2029-02-26\n⭐유통기한 내 소진 불가\n➡️ 우선순위 1 / 소진계획·처리방안 확인 요청","원인":"MY 틱톡샵 중단 후 해당 재고 쇼피로 이관","ActionPlan":"1. 동백 마스크와 firming Duo 구성 노출 > 앰플 단품보다 번들링 SKU 광고 메인으로 운영\n2. 세트 구매 시 마스크 추가 증정으로 마스크 재고도 동시 소진 진행","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"SP PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도토너200ml","5월기말재고":"617","월평균판매3M":"222","재고일수":"83","판매계획M01":"174","판매실적M01":"234","판매달성률":"134%","예상소진시점":"2026-08-19","유통기한":null,"Comment":"⚠️ 품절\n→ 빠른 입고 필요","원인":"TTS PH 미운영으로 인한 기존 어크로스비 재고(3PL)에서의 OOS로 인한 FBS 이동 불가","ActionPlan":"리브온으로의 해상건 입고 후 FBS 이동 예정","이슈유형":"기타"},{"플랫폼":"SP PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩독도클렌저150ml","5월기말재고":"662","월평균판매3M":"391","재고일수":"51","판매계획M01":"345","판매실적M01":"455","판매달성률":"132%","예상소진시점":"2026-07-14","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-23\n6월~7월 초 수출 진행 필요","원인":"리브온 재고 전산 반영 후 FBS 출고(공급) 예정","ActionPlan":"7월 1주차 타겟으로 FBS 입고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작무기자차선크림50ml","5월기말재고":"636","월평균판매3M":"153","재고일수":"124","판매계획M01":"164","판매실적M01":"257","판매달성률":"157%","예상소진시점":"2026-08-14","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-28\n6월~7월 초 수출 진행 필요","원인":"리브온 재고 전산 반영 후 FBS 출고(공급) 예정","ActionPlan":"7월 1주차 타겟으로 FBS 입고 예정","이슈유형":"공급 필요"},{"플랫폼":"SP PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩동백딥콜라겐탄력겔마스크34g-4매입","5월기말재고":"134","월평균판매3M":"209","재고일수":"19","판매계획M01":"309","판매실적M01":"148","판매달성률":"48%","예상소진시점":"2026-06-28","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-06-28\n해영 이관했던 수량 마케팅본부 재고로 재이관 예정\n예상 일정 : 2026-06-30 (8,800개)","원인":"리브온 재고 전산 반영 후 FBS 출고(공급) 예정","ActionPlan":"7월 1주차 타겟으로 FBS 입고 예정","이슈유형":"공급 필요"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩독도워터겔마스크30ml-10매","5월기말재고":"1,350","월평균판매3M":"18","재고일수":"2,250","판매계획M01":"9","판매실적M01":"22","판매달성률":"244%","예상소진시점":"2031-06-15","유통기한":"2028-07-02","Comment":"🔴 과잉재고 / 재고일수 (6년 2개월)\n유통기한 2028-07-02 / 예상소진 2031-06-15\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"낱장 해제용으로만 운영","ActionPlan":"지속적으로 사은 진행 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩독도클렌징오일200ml","5월기말재고":"16","월평균판매3M":"387","재고일수":"1","판매계획M01":"224","판매실적M01":"382","판매달성률":"171%","예상소진시점":"2026-06-02","유통기한":null,"Comment":"⚠️ 품절 / 공급 필요\n→ 어크로스비 셋팅 시점 (6.22 이후 입고 가능으로 확인) / 빠른 출고 필요","원인":"미운영","ActionPlan":"미운영","이슈유형":"공급 필요"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분앰플50ml","5월기말재고":"35","월평균판매3M":"69","재고일수":"15","판매계획M01":"48","판매실적M01":"75","판매달성률":"156%","예상소진시점":"2026-06-15","유통기한":null,"Comment":"⚠️ 품절 / 공급 필요\n→ 어크로스비 셋팅 시점 (6.22 이후 입고 가능으로 확인) / 빠른 출고 필요","원인":"미운영","ActionPlan":"미운영","이슈유형":"공급 필요"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분패드80매","5월기말재고":"696","월평균판매3M":"48","재고일수":"438","판매계획M01":"28","판매실적M01":"45","판매달성률":"161%","예상소진시점":"2027-09-08","유통기한":"2028-05-06","Comment":"🔴 과잉재고 / 재고일수 438일 (1년 2개월)\n유통기한 2028-05-06 / 예상소진 2027-09-08  (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"판매저조","ActionPlan":"한국법인 이관 후 라이브 방송 등 프로모션 진행 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"B","제품명":"[수출]라운드랩자작수분선쿠션15g(구형2)","5월기말재고":"6,827","월평균판매3M":"485","재고일수":"422","판매계획M01":"504","판매실적M01":"706","판매달성률":"140%","예상소진시점":"2027-03-18","유통기한":"2027-01-14","Comment":"🔴 유통기한 이슈 (2027년 3월)\n예상소진 2027-03-18\n➡️빠른 소진 필요","원인":"판매 소폭 상승했으나, S&OP 영향에는 미미","ActionPlan":"한국법인 이관 후 라이브 방송 등 프로모션 진행 예정","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작무기자차선크림50ml","5월기말재고":"6,531","월평균판매3M":"1,547","재고일수":"127","판매계획M01":"2,220","판매실적M01":"2,465","판매달성률":"111%","예상소진시점":"2026-08-19","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-19\n6월~7월 초 수출 진행 필요","원인":"Hero 영상으로 판매 활성화","ActionPlan":"6월 추가 선적 완료","이슈유형":"공급 필요"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩자작나무수분아이밤10g","5월기말재고":"8,640","월평균판매3M":"5,724","재고일수":"45","판매계획M01":"5,670","판매실적M01":"6,443","판매달성률":"114%","예상소진시점":"2026-07-11","유통기한":null,"Comment":"다음 입고분 일정확인 필요 / 공백 시점 OOS \n→ 어크로스비 셋팅 시점 (6.22 이후 입고 가능으로 확인) / 빠른 출고 필요","원인":"6월 매출 소폭 꺾인상황","ActionPlan":"7월중 추가 선적 예정","이슈유형":"기타"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀앰플50ml","5월기말재고":"410","월평균판매3M":"31","재고일수":"397","판매계획M01":"11","판매실적M01":"34","판매달성률":"309%","예상소진시점":"2027-05-28","유통기한":"2028-03-06\n2028-06-03","Comment":"🔴 과잉재고 / 재고일수 397일 (1년 이상)\n유통기한 2028년 3월 & 6월 / 예상소진 2027-05-28 (유통기한 내 소진 가능)\n➡️ 판매 촉진 필요","원인":"판매저조","ActionPlan":"한국법인 이관 후 라이브 방송 등 프로모션 진행 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩약콩판테놀크림80ml","5월기말재고":"500","월평균판매3M":"29","재고일수":"517","판매계획M01":"18","판매실적M01":"24","판매달성률":"133%","예상소진시점":"2028-02-16","유통기한":"2028-02-26\n2028-06-26","Comment":"🔴 과잉재고 / 재고일수 517일 (1년 이상)\n유통기한 2028년 2월 & 6월 / 예상소진 2028-02-16\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"판매저조","ActionPlan":"한국법인 이관 후 라이브 방송 등 프로모션 진행 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"A","제품명":"[수출]라운드랩동백딥콜라겐탄력선세럼50ml","5월기말재고":"12,896","월평균판매3M":"5,809","재고일수":"67","판매계획M01":"8,446","판매실적M01":"4,852","판매달성률":"57%","예상소진시점":"2026-08-19","유통기한":null,"Comment":"공급 필요 / 예상소진시점 : 2026-08-19\n6월~7월 초 수출 진행 필요","원인":"6월 매출 소폭 꺾인상황","ActionPlan":"7월중 추가 선적예정","이슈유형":"공급 필요"},{"플랫폼":"TTS PH","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩자작수분마스크25ml-10매","5월기말재고":"2,991","월평균판매3M":"10","재고일수":"8,973","판매계획M01":null,"판매실적M01":"14","판매달성률":null,"예상소진시점":"2043-12-18","유통기한":null,"Comment":"🔴 과잉재고 / 재고일수 8973일·달성률 - / 유통기한 2029-01-13 → 예상소진 2050-12-25, 🔴유통기한 내 소진 불가(+8016일) ➡️ 최우선 소진계획·처리방안 확인 요청","원인":"낱장 해제용으로만 운영","ActionPlan":"지속적으로 사은 운영 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩독도워터겔마스크30ml-10매","5월기말재고":"958","월평균판매3M":"4","재고일수":"6,637","판매계획M01":"10","판매실적M01":"2","판매달성률":"20%","예상소진시점":"2065-10-04","유통기한":"2027-07-17","Comment":"단종 예정 + 잔여재고 962개 / 재고일수 6637일·월판매 4개\n예상소진 2065-10-04 \n⭐유통기한 내 소진 불가 / 임박재고 처리방안 확인 필요\n➡️ 소진계획·처리방안 확인 요청","원인":"판매저조","ActionPlan":"아마존 이관 예정","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩자작수분마스크25ml-10매","5월기말재고":"821","월평균판매3M":"2","재고일수":"14,749","판매계획M01":"10","판매실적M01":"2","판매달성률":"20%","예상소진시점":"2060-02-18","유통기한":"2027-09-19","Comment":"단종 예정 + 잔여재고 821개 / 재고일수 14749일 (40년 5개월)\n유통기한 2027-09-19 → 예상소진 2060-02-18\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"6월 소진 예정이었으나, 메가 크리에이터 일정 조정으로 7월로 변경","ActionPlan":"낱장해체 후, 사은 증정 예정","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩자작수분앰플50ml","5월기말재고":"1,011","월평균판매3M":"14","재고일수":"2,219","판매계획M01":"10","판매실적M01":"34","판매달성률":"340%","예상소진시점":"2028-11-09","유통기한":"2027-04-16 / 890\n2028-01-16 / 60\n2028-11-17 / 60","Comment":"단종 예정 + 잔여재고 1011개 / 재고일수 2219일 (6년 1개월)\n유통기한 27년 4월 890개 & 28년 1월, 11월 / 예상소진 2028-11-09\n⭐27년 4월 재고 빠른 소진 필요\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"아마존 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩자작수분패드80매","5월기말재고":"517","월평균판매3M":"6","재고일수":"2,735","판매계획M01":"5","판매실적M01":"7","판매달성률":"140%","예상소진시점":"2032-06-24","유통기한":"2027-07-03","Comment":"단종 예정 + 잔여재고 517개 / 재고일수 2735일 (7년 6개월)·월판매 5개\n유통기한 2027-07-03 / 예상소진 2032-06-24\n⭐27년 7월 재고 빠른 소진 필요\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"아마존 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"운영","재고등급":"A","제품명":"[OTC]라운드랩자작수분선크림50ml","5월기말재고":"6,364","월평균판매3M":"876","재고일수":"218","판매계획M01":"3,000","판매실적M01":"367","판매달성률":"12%","예상소진시점":"2027-11-03","유통기한":"2026-11-26 (2952ea)\n2027-04-10 (5400ea)","Comment":"계획 대비 판매량 저조 (Forecast 대비 판매율 12%)\n2025년 3월 입고 물량이 현재까지 판매 중 / 2026년 2월 추가 입고된 5,400개 물량 입고 배경 확인 필요\n현 판매 추이 기준 유통기한 내 소진이 어려울 것으로 판단\n➡️ 재고 소진을 위해 타 플랫폼 전환 판매 가능 여부 검토 필요","원인":"선세럼 활성화로 우선순위 밀림","ActionPlan":"시딩 재개 및 프로모션 참여 예정","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"운영","재고등급":"B","제품명":"[OTC]라운드랩자작무기자차선크림50ml","5월기말재고":"1,125","월평균판매3M":"70","재고일수":"484","판매계획M01":"50","판매실적M01":"109","판매달성률":"218%","예상소진시점":"2027-04-06","유통기한":"2026-10-20","Comment":"🔴 과잉재고 / 재고일수 484일 (1년 4개월)\n유통기한 2026-10-20 → 예상소진 2027-04-06\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 업데이트 요청","원인":"선세럼 활성화로 우선순위 밀림","ActionPlan":"시딩 재개 및 프로모션 참여 예정","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩소나무시카크림50ml","5월기말재고":"804","월평균판매3M":"4","재고일수":"5,570","판매계획M01":null,"판매실적M01":"5","판매달성률":null,"예상소진시점":"2039-08-16","유통기한":"2026-10-15 / 391ea\n2027-06-23 / 300ea\n2027-04-11 / 120ea","Comment":"단종 예정 + 잔여재고 804개 / 재고일수 5570일·월판매 4개\n유통기한 임박 재고 多 → 예상소진 2039-08-16 \n⭐유통기한 내 소진 불가 / 임박재고 처리방안 확인 필요\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"Amazon 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩소나무시카앰플30ml","5월기말재고":"1,020","월평균판매3M":"25","재고일수":"1,224","판매계획M01":null,"판매실적M01":"57","판매달성률":null,"예상소진시점":"2027-11-19","유통기한":"2027-06-12","Comment":"단종 예정 + 잔여재고 1020개 / 재고일수 1224일·월판매 25개\n유통기한 2027-06-12 / 예상소진 2027-11-19\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"Amazon 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩소나무시카패드50매(30개월)","5월기말재고":"880","월평균판매3M":"3","재고일수":"8,800","판매계획M01":null,"판매실적M01":"1","판매달성률":null,"예상소진시점":"2098-09-11","유통기한":"2027-03-01","Comment":"단종 예정 + 잔여재고 880개 / 재고일수 8800일·월판매 3개\n유통기한 2027-03-01 / 예상소진 2098-09-11\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"Amazon 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩소나무시카클렌저150ml","5월기말재고":"744","월평균판매3M":"7","재고일수":"3,346","판매계획M01":null,"판매실적M01":"5","판매달성률":null,"예상소진시점":"2038-08-21","유통기한":"2027-08-27","Comment":"단종 예정 + 잔여재고 744개 / 재고일수 3346일·월판매 6개\n유통기한 2027-08-27 / 예상소진 2038-08-21\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"Amazon 이관","이슈유형":"유통기한 이슈"},{"플랫폼":"TTS US","운영여부":"운영","재고등급":"C","제품명":"[수출]라운드랩동백딥콜라겐탄력앰플30ml","5월기말재고":"915","월평균판매3M":"10","재고일수":"2,839","판매계획M01":null,"판매실적M01":"8","판매달성률":null,"예상소진시점":"2035-10-23","유통기한":"2027-10-31","Comment":"🔴 과잉재고 / 재고일수 2839일 (7년 9개월)\n유통기한 2027-10-31 / 예상소진 2035-10-23\n⭐유통기한 내 소진 불가\n➡️ 소진계획·처리방안 확인 요청","원인":"-","ActionPlan":"Amazon 이관","이슈유형":"과잉재고 + 유통기한"},{"플랫폼":"TTS US","운영여부":"단종 예정","재고등급":"C","제품명":"[수출]라운드랩스틱파우치키트","5월기말재고":"650","월평균판매3M":"15","재고일수":null,"판매계획M01":"20","판매실적M01":"9","판매달성률":"0%","예상소진시점":"2032-05-06","유통기한":"★유통기한 확인 필요","Comment":"단종 예정 + 잔여재고 650개\n유통기한 확인 필요 / 예상소진 2032-05-06 \n➡️ 소진계획·처리방안 업데이트 요청","원인":"6월 메가 크리에이터용 사은으로 진행 예정이었으나 7월로 변경","ActionPlan":"사은으로 사은 예정","이슈유형":"유통기한 이슈"}];
+
+const PLATFORMS = ['전체', 'AMZ US', 'AMZ UAE', 'AMZ UK', 'SP SG', 'SP MY', 'SP PH', 'TTS PH', 'TTS US'];
+const TYPES = [
+  { key: '전체', label: '전체', cls: 'tp-all' },
+  { key: '과잉재고 + 유통기한', label: '과잉재고 + 유통기한', cls: 'tp-overstockexp' },
+  { key: '공급 필요', label: '공급 필요', cls: 'tp-supply' },
+  { key: '유통기한 이슈', label: '유통기한 이슈', cls: 'tp-exp' },
+  { key: '과잉재고', label: '과잉재고', cls: 'tp-overstock' },
+  { key: '기타', label: '기타', cls: 'tp-other' },
+];
+
+let currentPlatform = '전체';
+let currentType = '전체';
+let expandedIdx = null;
+
+function daysWithMonths(val) {
+  const n = parseInt(String(val || '0').replace(/,/g, ''));
+  if (!n || isNaN(n)) return '-';
+  const months = Math.floor(n / 30);
+  const formatted = n.toLocaleString();
+  if (months < 1) return `${formatted}일`;
+
+  let monthLabel;
+  if (months >= 24) {
+    const years = Math.floor(months / 12);
+    const rem   = months % 12;
+    monthLabel  = rem > 0 ? `${years}년 ${rem}개월` : `${years}년`;
+  } else {
+    monthLabel = `${months}개월`;
+  }
+  return `${formatted}일<span style="font-size:10.5px;font-weight:400;color:var(--text-muted);margin-left:4px;">(${monthLabel})</span>`;
+}
+
+function numColor(val) {
+  const n = parseInt(String(val).replace(/[,%]/g, ''));
+  if (isNaN(n)) return '';
+  if (n >= 150) return 'num-ok';
+  if (n >= 80) return '';
+  if (n >= 50) return 'num-warn';
+  return 'num-danger';
+}
+
+function daysColor(val) {
+  const n = parseInt(String(val).replace(/,/g, ''));
+  if (isNaN(n)) return '';
+  if (n > 365) return 'num-danger';
+  if (n > 180) return 'num-warn';
+  return 'num-ok';
+}
+
+function daysBarColor(n) {
+  if (n > 365) return '#C0392B';
+  if (n > 180) return '#C07A00';
+  return '#1A7F4B';
+}
+
+function daysBarWidth(n) {
+  const max = 500;
+  return Math.min(100, (n / max) * 100) + '%';
+}
+
+function achBarColor(pct) {
+  if (pct >= 150) return '#1A7F4B';
+  if (pct >= 80) return '#01639E';
+  if (pct >= 50) return '#C07A00';
+  return '#C0392B';
+}
+
+function chipHtml(type) {
+  const map = {
+    '과잉재고 + 유통기한': ['chip-oe', '과잉재고 + 유통기한'],
+    '공급 필요': ['chip-sup', '공급 필요'],
+    '유통기한 이슈': ['chip-exp', '유통기한 이슈'],
+    '과잉재고': ['chip-ov', '과잉재고'],
+    '기타': ['chip-oth', '기타'],
+  };
+  const [cls, label] = map[type] || ['chip-oth', type];
+  return `<span class="chip ${cls}">${label}</span>`;
+}
+
+function getFiltered() {
+  return DATA.filter(d => {
+    const pfMatch = currentPlatform === '전체' || d['플랫폼'] === currentPlatform;
+    const tpMatch = currentType === '전체' || d['이슈유형'] === currentType;
+    return pfMatch && tpMatch;
+  });
+}
+
+function buildInsightPanel() {
+  const panel = document.getElementById('insightPanel');
+  const items = getFiltered();
+  if (items.length === 0) { panel.innerHTML = ''; return; }
+
+  // ── 1. 이슈 유형 도넛 데이터 ──
+  const typeCounts = {
+    '과잉재고 + 유통기한': 0, '공급 필요': 0, '유통기한 이슈': 0, '과잉재고': 0, '기타': 0
+  };
+  items.forEach(d => { if (typeCounts[d['이슈유형']] !== undefined) typeCounts[d['이슈유형']]++; });
+  const typeColors = {
+    '과잉재고 + 유통기한': '#D4766A', '공급 필요': '#5A9EC0',
+    '유통기한 이슈': '#D4A84B', '과잉재고': '#9A72C0', '기타': '#6AAF88'
+  };
+  const total = items.length;
+  // SVG 도넛
+  const r = 38, cx = 50, cy = 50, circ = 2 * Math.PI * r;
+  let offset = 0;
+  const segments = Object.entries(typeCounts)
+    .filter(([,v]) => v > 0)
+    .map(([key, val]) => {
+      const pct = val / total;
+      const dash = pct * circ;
+      const seg = { key, val, pct, dash, offset, color: typeColors[key] };
+      offset += dash;
+      return seg;
+    });
+  const donutSvg = `<svg class="donut-svg" width="100" height="100" viewBox="0 0 100 100">
+    <circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#EEF2F5" stroke-width="14"/>
+    ${segments.map(s => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none"
+      stroke="${s.color}" stroke-width="14"
+      stroke-dasharray="${s.dash} ${circ - s.dash}"
+      stroke-dashoffset="${-s.offset}"/>`).join('')}
+  </svg>`;
+  const legendHtml = segments.map(s =>
+    `<div class="donut-leg-item">
+      <div class="donut-leg-dot" style="background:${s.color}"></div>
+      <span>${s.key}</span>
+      <span class="donut-leg-val">${s.val}</span>
+    </div>`
+  ).join('');
+
+  // ── 2. 재고 개월수 분포 ──
+  const bands = [
+    { label: '3개월 미만',   color: '#6AAF88', cnt: 0 },
+    { label: '3~6개월',      color: '#5A9EC0', cnt: 0 },
+    { label: '6~12개월',     color: '#D4A84B', cnt: 0 },
+    { label: '12~24개월',    color: '#D48A50', cnt: 0 },
+    { label: '24개월 이상',  color: '#D4766A', cnt: 0 },
+  ];
+  items.forEach(d => {
+    const days = parseInt(String(d['재고일수']||'0').replace(/,/g,'')) || 0;
+    const months = days / 30;
+    if (months < 3)       bands[0].cnt++;
+    else if (months < 6)  bands[1].cnt++;
+    else if (months < 12) bands[2].cnt++;
+    else if (months < 24) bands[3].cnt++;
+    else                  bands[4].cnt++;
+  });
+  const maxBand = Math.max(...bands.map(b => b.cnt), 1);
+  const distHtml = bands.map(b =>
+    `<div class="dist-row">
+      <div class="dist-label">${b.label}</div>
+      <div class="dist-bar-bg">
+        <div class="dist-bar-fill" style="width:${Math.round(b.cnt/maxBand*100)}%;background:${b.color}">
+          ${b.cnt > 0 ? `<span>${b.cnt}</span>` : ''}
+        </div>
+      </div>
+      <div class="dist-cnt">${b.cnt}</div>
+    </div>`
+  ).join('');
+
+  // ── 3. 주요 원인 Top ──
+  const causeCnt = {};
+  items.forEach(d => {
+    if (!d['원인']) return;
+    const raw = String(d['원인']).trim();
+    // 핵심 키워드 추출 (40자 초과 시 축약)
+    const key = raw.length > 38 ? raw.slice(0, 38) + '…' : raw;
+    causeCnt[key] = (causeCnt[key] || 0) + 1;
+  });
+  const topCauses = Object.entries(causeCnt)
+    .filter(([k]) => k !== '-' && k !== 'null')
+    .sort((a,b) => b[1]-a[1])
+    .slice(0, 5);
+  const causeHtml = topCauses.map(([k, v], i) =>
+    `<div class="cause-item">
+      <div class="cause-rank">${i+1}</div>
+      <div class="cause-text">${k}</div>
+      <div class="cause-cnt">${v}건</div>
+    </div>`
+  ).join('');
+
+  panel.innerHTML = `
+    <div class="insight-panel">
+      <div class="insight-card">
+        <h3>이슈 유형 분포</h3>
+        <div class="donut-wrap">
+          ${donutSvg}
+          <div class="donut-label">${total}<span>건</span></div>
+        </div>
+        <div class="donut-legend">${legendHtml}</div>
+      </div>
+      <div class="insight-card">
+        <h3>재고 개월수 분포</h3>
+        <div class="dist-bars">${distHtml}</div>
+      </div>
+      <div class="insight-card">
+        <h3>주요 이슈 원인 Top 5</h3>
+        <div class="cause-list">${causeHtml || '<div style="color:var(--text-dim);font-size:12px">원인 데이터 없음</div>'}</div>
+      </div>
+    </div>`;
+}
+
+function buildPlatformNav() {
+  const nav = document.getElementById('platformNav');
+  nav.innerHTML = PLATFORMS.map(p => {
+    const cnt = p === '전체' ? DATA.length : DATA.filter(d => d['플랫폼'] === p).length;
+    return `<button class="tab-btn ${p === currentPlatform ? 'active' : ''}" onclick="selectPlatform('${p}')">${p} <span class="tab-count">${cnt}</span></button>`;
+  }).join('');
+}
+
+function buildTypeBar() {
+  const bar = document.getElementById('typeBar');
+  const filtered = currentPlatform === '전체' ? DATA : DATA.filter(d => d['플랫폼'] === currentPlatform);
+  bar.innerHTML = TYPES.map(t => {
+    const cnt = t.key === '전체' ? filtered.length : filtered.filter(d => d['이슈유형'] === t.key).length;
+    if (t.key !== '전체' && cnt === 0) return '';
+    return `<span class="type-pill ${t.cls} ${t.key === currentType ? 'active' : ''}" onclick="selectType('${t.key}')">${t.label} <strong>${cnt}</strong></span>`;
+  }).join('');
+}
+
+function buildSummary() {
+  const items = getFiltered();
+  const total = items.length;
+  const dangerous = items.filter(d => d['이슈유형'] === '과잉재고 + 유통기한').length;
+  const supply = items.filter(d => d['이슈유형'] === '공급 필요').length;
+  const expOnly = items.filter(d => d['이슈유형'] === '유통기한 이슈').length;
+
+  document.getElementById('summaryStrip').innerHTML = `
+    <div class="summary-card c-total"><div class="label">전체 이슈품목</div><div class="value">${total}</div><div class="sub">SKU</div></div>
+    <div class="summary-card c-danger"><div class="label">🔴 과잉재고 + 유통기한</div><div class="value">${dangerous}</div><div class="sub">즉시 조치 필요</div></div>
+    <div class="summary-card c-warn"><div class="label">⚠️ 유통기한 이슈</div><div class="value">${expOnly}</div><div class="sub">소진 계획 수립</div></div>
+    <div class="summary-card c-ok"><div class="label">📦 공급 필요</div><div class="value">${supply}</div><div class="sub">수출 스케줄 확인</div></div>
+  `;
+}
+
+function buildTable() {
+  const items = getFiltered();
+  const tbody = document.getElementById('tableBody');
+  const empty = document.getElementById('emptyState');
+  
+  if (items.length === 0) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  tbody.innerHTML = items.map((d, i) => {
+    const days = parseInt(String(d['재고일수'] || '0').replace(/,/g, '')) || 0;
+    const pct = parseInt(String(d['판매달성률'] || '0').replace(/%/g, '')) || 0;
+    const gradeClass = `grade-${d['재고등급']}`;
+    const op = (d['운영여부'] || '').trim();
+
+    return `
+    <tr onclick="toggleExpand(${i})" id="row-${i}">
+      <td class="td-c" style="color:var(--text-dim);font-size:11px;text-align:center"><span class="chevron" id="ch-${i}">›</span></td>
+      <td class="td-c"><span class="grade ${gradeClass}">${d['재고등급']}</span></td>
+      <td>
+        <div class="td-product-wrap">
+          <div class="product-name">${d['제품명']}</div>
+          ${op && op !== '운영' ? `<div class="product-status">${op}</div>` : ''}
+        </div>
+      </td>
+      <td>${chipHtml(d['이슈유형'])}</td>
+      <td class="td-r">${d['5월기말재고'] || '-'}</td>
+      <td class="td-r">${d['월평균판매3M'] || '-'}</td>
+      <td><span class="days-val ${daysColor(d['재고일수'])}">${daysWithMonths(d['재고일수'])}</span></td>
+      <td>
+        <div class="ach-wrap">
+          <div class="ach-bar-bg"><div class="ach-bar-fill" style="width:${Math.min(100, pct / 2)}%;background:${achBarColor(pct)}"></div></div>
+          <span class="ach-pct ${numColor(d['판매달성률'])}">${d['판매달성률'] || '-'}</span>
+        </div>
+      </td>
+      <td style="font-size:12px;color:${d['예상소진시점'] && d['예상소진시점'] > '2028' ? '#C0392B' : 'var(--text-muted)'}">${d['예상소진시점'] || '-'}</td>
+      <td style="font-size:11.5px;color:var(--text-muted);word-break:break-all;">${d['유통기한'] ? d['유통기한'].split('\n')[0] : '-'}</td>
+    </tr>
+    <tr class="expand-row" id="exp-${i}">
+      <td colspan="10">
+        <div class="expand-inner" id="inner-${i}">
+
+          <!-- ① 핵심 수치 미니 테이블 -->
+          <div class="kpi-table-wrap">
+          <table class="kpi-table">
+            <thead>
+              <tr>
+                <th>플랫폼 기말재고</th>
+                <th>월평균판매 (3M)</th>
+                <th>재고일수</th>
+                <th>5월 계획</th>
+                <th>5월 판매량</th>
+                <th>판매달성률</th>
+                <th>유통기한</th>
+                <th>예상소진</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="kpi-val">${d['5월기말재고'] || '-'}</td>
+                <td class="kpi-val">${d['월평균판매3M'] || '-'}</td>
+                <td class="kpi-val ${daysColor(d['재고일수'])}">${daysWithMonths(d['재고일수'])}</td>
+                <td class="kpi-val">${d['판매계획M01'] || '-'}</td>
+                <td class="kpi-val">${d['판매실적M01'] || '-'}</td>
+                <td class="kpi-val ${numColor(d['판매달성률'])}">${d['판매달성률'] || '-'}</td>
+                <td class="kpi-val" style="color:#C07A00;font-weight:600">${(d['유통기한'] || '-').split('\n')[0]}</td>
+                <td class="kpi-val" style="color:${d['예상소진시점'] > '2028' ? '#C0392B' : 'var(--text)'};font-weight:600">${d['예상소진시점'] || '-'}</td>
+              </tr>
+            </tbody>
+          </table>
+          </div>
+
+          <!-- ② Comment / 원인 / Action Plan -->
+          <div class="expand-grid">
+            <div class="expand-box full">
+              <h4>📋 Comment</h4>
+              <p class="comment-text">${(d['Comment'] || '-').replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>
+            </div>
+            <div class="expand-box">
+              <h4>🔍 원인</h4>
+              <p>${(d['원인'] || '-').replace(/</g,'&lt;')}</p>
+            </div>
+            <div class="expand-box expand-box--action" style="grid-column: span 2">
+              <h4>✅ Action Plan</h4>
+              <p>${(d['ActionPlan'] || '-').replace(/</g,'&lt;').replace(/\n/g,'<br>')}</p>
+            </div>
+          </div>
+
+          <div class="expand-close" onclick="toggleExpand(${i});event.stopPropagation()">▲ 닫기</div>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function toggleExpand(i) {
+  const inner = document.getElementById(`inner-${i}`);
+  const ch = document.getElementById(`ch-${i}`);
+  const row = document.getElementById(`row-${i}`);
+  const isOpen = inner.classList.contains('open');
+  
+  // close all
+  document.querySelectorAll('.expand-inner').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('.chevron').forEach(el => el.classList.remove('open'));
+  document.querySelectorAll('tbody tr').forEach(el => el.classList.remove('expanded'));
+
+  if (!isOpen) {
+    inner.classList.add('open');
+    ch.classList.add('open');
+    row.classList.add('expanded');
+  }
+}
+
+function selectPlatform(p) {
+  currentPlatform = p;
+  currentType = '전체';
+  expandedIdx = null;
+  render();
+}
+
+function selectType(t) {
+  currentType = t;
+  expandedIdx = null;
+  render();
+}
+
+function render() {
+  buildPlatformNav();
+  buildTypeBar();
+  buildSummary();
+  buildInsightPanel();
+  buildTable();
+}
+
+render();
+</script>
+</body>
+</html>
